@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e"><title>Offline · QHSES</title>
+<style>
+:root{--teal:#0f766e;--ink:#10302c;--mut:#6b7f7b;--line:#e3eae8;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){:root{--ink:#e8f1ef;--mut:#9db0ac;--line:#25403c;--bg:#0e1a18}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.box{max-width:420px;width:100%;text-align:center}
+.ic{width:64px;height:64px;border-radius:18px;background:var(--teal);margin:0 auto 18px;display:grid;place-items:center}
+h1{font-size:22px;margin:0 0 8px}p{color:var(--mut);margin:0 0 20px}
+a.btn,button{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:12px;font:600 16px inherit;text-decoration:none;cursor:pointer;width:100%;margin-top:10px}
+.p{background:var(--teal);color:#fff;border:0}.s{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#q{display:none;background:#fbf0de;color:#8a5a0b;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+</style></head><body><div class="box">
+<div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg></div>
+<h1>Tidak ada sinyal</h1>
+<p>Halaman ini butuh koneksi internet. Laporan near miss tetap bisa dibuat: tersimpan di HP dan terkirim otomatis saat sinyal kembali.</p>
+<div id="q"></div>
+<a class="btn p" href="lapor.php">Buat laporan near miss</a>
+<a class="btn" href="gate_hp.php">Buka Gerbang (satpam)</a>
+<button class="s" onclick="location.reload()">Coba lagi</button>
+</div>
+<script>
+// jumlah laporan yang menunggu terkirim. Hanya membaca bila DB sudah ada (membuka DB baru akan membuatnya kosong).
+try{indexedDB.databases().then(function(l){if(!l.some(function(d){return d.name==='qhses-field'}))return;
+var r=indexedDB.open('qhses-field');r.onsuccess=function(){var db=r.result;
+if(db.objectStoreNames.contains('reports'))db.transaction('reports').objectStore('reports').count().onsuccess=function(e){var n=e.target.result;if(n){var q=document.getElementById('q');q.style.display='block';q.textContent=n+' laporan menunggu terkirim.'}};db.close()}}).catch(function(){})}catch(e){}
+</script></body></html>

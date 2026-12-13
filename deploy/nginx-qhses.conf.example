@@ -1,0 +1,33 @@
+# Contoh pengaturan Nginx untuk QHSES. Nginx mengabaikan .htaccess, jadi aturan di bawah WAJIB dipasang
+# di blok server { } agar berkas internal dan folder unggahan tidak bisa diakses langsung.
+# Sesuaikan root, fastcgi_pass, dan versi socket PHP-FPM.
+
+server {
+    listen 443 ssl http2;
+    server_name qhses.contoh.co.id;
+    root /var/www/qhses;
+    index index.php;
+
+    # --- berkas & folder internal ---
+    location ~ /\.            { deny all; return 404; }                       # .env, .git, .htaccess
+    location ~* \.(sql|md|log|bak|old|orig|sh|ini|dist|lock|sqlite|gz)$ { deny all; return 404; }
+    location ~* ^/(composer\.(json|lock)|cron_[A-Za-z0-9_]+\.php)$     { deny all; return 404; }
+    location ^~ /includes/    { deny all; return 404; }                       # pustaka PHP
+    location ^~ /uploads/     { deny all; return 404; }                       # berkas hanya lewat *_file.php / *_photo.php (wajib login)
+    location ^~ /deploy/      { deny all; return 404; }
+
+    # --- header untuk berkas statis (halaman PHP sudah dapat header dari includes/headers.php) ---
+    add_header X-Content-Type-Options "nosniff" always;
+
+    location / { try_files $uri $uri/ =404; }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;   # sesuaikan
+        fastcgi_hide_header X-Powered-By;
+    }
+
+    # Batas ukuran unggahan di tingkat server (sesuaikan dengan post_max_size / upload_max_filesize)
+    client_max_body_size 25m;
+}

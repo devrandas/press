@@ -1,0 +1,9 @@
+# Folder pustaka PHP: tidak ada yang boleh diakses langsung lewat URL (hanya di-require oleh halaman).
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
+Options -Indexes

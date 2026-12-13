@@ -1,0 +1,21 @@
+# QHSES: perlindungan berkas di document root (Apache). Untuk Nginx pakai deploy/nginx-qhses.conf.example.
+# Catatan: .htaccess hanya berlaku bila AllowOverride mengizinkannya (bawaan XAMPP / cPanel: ya).
+Options -Indexes
+
+# Berkas internal tidak boleh diunduh lewat URL: .env, dump / migrasi SQL, dokumentasi, log, cadangan, skrip cron, dan berkas konfigurasi
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(\.env.*|\.git.*|.*\.(sql|md|log|bak|old|orig|sh|ini|dist|lock|sqlite|gz)|composer\.(json|lock)|cron_[A-Za-z0-9_]+\.php)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^(\.env.*|\.git.*|.*\.(sql|md|log|bak|old|orig|sh|ini|dist|lock|sqlite|gz)|composer\.(json|lock)|cron_[A-Za-z0-9_]+\.php)$">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
+
+# Berkas statis (css / js / ikon) ikut mendapat nosniff; halaman PHP memakai includes/headers.php
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>
